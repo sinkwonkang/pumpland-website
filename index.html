@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>펌프랜드 — 설비 연결 서비스</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --accent: #f97316;
+      --accent-dark: #ea580c;
+      --black: #111;
+      --gray1: #333;
+      --gray2: #666;
+      --gray3: #999;
+      --border: #e5e5e5;
+      --bg: #fff;
+      --bg-dark: #0f1923;
+      --bg-section: #f7f7f5;
+      --font-main: 'Pretendard Variable', 'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+      --font-en: 'DM Sans', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-main);
+      color: var(--black);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    img { display: block; width: 100%; object-fit: cover; }
+    button { cursor: pointer; font-family: var(--font-main); border: none; outline: none; }
+
+    /* HEADER */
+    #header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 0 3.13vw;
+      height: 4.69vw;
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    #header.scrolled {
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .header-logo {
+      font-family: var(--font-en);
+      font-size: 1.35vw;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #fff;
+      transition: color 0.3s;
+    }
+    #header.scrolled .header-logo { color: var(--black); }
+    .header-nav { display: flex; gap: 2.08vw; align-items: center; }
+    .header-nav a {
+      font-size: 0.83vw;
+      font-weight: 500;
+      color: rgba(255,255,255,0.85);
+      transition: color 0.2s;
+      white-space: nowrap;
+    }
+    #header.scrolled .header-nav a { color: var(--gray1); }
+    .header-nav a:hover { color: var(--accent); }
+    .header-cta {
+      background: var(--accent);
+      color: #fff !important;
+      padding: 0.52vw 1.25vw;
+      border-radius: 100px;
+      font-weight: 600;
+      font-size: 0.78vw !important;
+      transition: background 0.2s !important;
+    }
+    .header-cta:hover { background: var(--accent-dark) !important; }
+
+    #progress-bar {
+      position: fixed; top: 0; left: 0;
+      height: 3px; background: var(--accent);
+      width: 0%; z-index: 200;
+      transition: width 0.1s linear;
+    }
+
+    /* HERO */
+    #hero {
+      height: 100vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: url('https://images.unsplash.com/photo-1581094794329-c8112a89af12?w=1800&q=80') center/cover no-repeat;
+    }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(10,20,35,0.82) 0%, rgba(10,20,35,0.5) 100%);
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      padding: 0 7.29vw; max-width: 900px;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: var(--accent); color: #fff;
+      font-size: 0.78vw; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 0.42vw 1vw; border-radius: 100px;
+      margin-bottom: 2.08vw;
+    }
+    .hero-title {
+      font-family: var(--font-en);
+      font-size: 4.17vw; font-weight: 700;
+      color: #fff; line-height: 1.15;
+      letter-spacing: -0.04em;
+      margin-bottom: 1.56vw; word-break: keep-all;
+    }
+    .hero-title span { color: var(--accent); }
+    .hero-sub {
+      font-size: 1.15vw; color: rgba(255,255,255,0.72);
+      line-height: 1.7; margin-bottom: 3.13vw;
+      max-width: 520px; word-break: keep-all;
+    }
+    .hero-btns { display: flex; gap: 1.04vw; align-items: center; }
+    .btn-primary {
+      background: var(--accent); color: #fff;
+      padding: 1.04vw 2.5vw; border-radius: 100px;
+      font-size: 0.94vw; font-weight: 600;
+      transition: background 0.2s, transform 0.2s;
+      display: inline-block;
+    }
+    .btn-primary:hover { background: var(--accent-dark); transform: translateY(-2px); }
+    .btn-secondary {
+      color: rgba(255,255,255,0.85); font-size: 0.94vw;
+      font-weight: 500; display: flex; align-items: center; gap: 0.52vw;
+      transition: color 0.2s;
+    }
+    .btn-secondary:hover { color: #fff; }
+    .btn-secondary::after { content: '→'; transition: transform 0.2s; }
+    .btn-secondary:hover::after { transform: translateX(4px); }
+    .hero-scroll {
+      position: absolute; bottom: 3.13vw; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.52vw;
+      color: rgba(255,255,255,0.5); font-size: 0.72vw; letter-spacing: 0.1em;
+      animation: bounce 2s ease-in-out infinite;
+    }
+    .hero-scroll::before {
+      content: ''; width: 1px; height: 3.13vw;
+      background: rgba(255,255,255,0.3);
+    }
+    @keyframes bounce {
+      0%,100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(8px); }
+    }
+
+    /* SECTION COMMON */
+    section { padding: 7.29vw 7.29vw; }
+    .section-tag {
+      font-size: 0.78vw; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 1.04vw;
+    }
+    .section-title {
+      font-family: var(--font-en);
+      font-size: 2.92vw; font-weight: 700;
+      line-height: 1.2; letter-spacing: -0.03em;
+      color: var(--black); word-break: keep-all;
+    }
+    .section-desc {
+      font-size: 1.04vw; color: var(--gray2);
+      line-height: 1.8; margin-top: 1.25vw;
+      max-width: 560px; word-break: keep-all;
+    }
+
+    /* STATS */
+    #stats {
+      background: var(--bg-dark);
+      padding: 5.21vw 7.29vw;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2.08vw;
+    }
+    .stat-item { text-align: center; }
+    .stat-num {
+      font-family: var(--font-en);
+      font-size: 3.65vw; font-weight: 700;
+      color: var(--accent); letter-spacing: -0.04em; line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.83vw; color: rgba(255,255,255,0.6);
+      margin-top: 0.63vw; line-height: 1.6; word-break: keep-all;
+    }
+
+    /* OVERVIEW */
+    #overview {
+      background: var(--bg-section);
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 5.21vw; align-items: center;
+    }
+    .overview-img { border-radius: 1.04vw; overflow: hidden; aspect-ratio: 4/3; }
+    .overview-img img { height: 100%; }
+    .overview-list { display: flex; flex-direction: column; gap: 1.56vw; margin-top: 2.08vw; }
+    .overview-item { display: flex; gap: 1.04vw; align-items: flex-start; }
+    .overview-icon {
+      width: 2.5vw; height: 2.5vw; min-width: 36px; min-height: 36px;
+      background: var(--accent); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .overview-icon svg { width: 1.15vw; height: 1.15vw; min-width: 16px; min-height: 16px; }
+    .overview-item-title { font-size: 0.94vw; font-weight: 600; margin-bottom: 0.31vw; word-break: keep-all; }
+    .overview-item-desc { font-size: 0.83vw; color: var(--gray2); line-height: 1.7; word-break: keep-all; }
+
+    /* SOLUTIONS */
+    #solutions { background: var(--bg); }
+    .solutions-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3.65vw; }
+    .solutions-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.56vw; }
+    .solution-card { border: 1px solid var(--border); border-radius: 1.04vw; overflow: hidden; transition: transform 0.3s, box-shadow 0.3s; }
+    .solution-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,0.1); }
+    .solution-card-img { aspect-ratio: 4/3; overflow: hidden; }
+    .solution-card-img img { height: 100%; transition: transform 0.4s; }
+    .solution-card:hover .solution-card-img img { transform: scale(1.05); }
+    .solution-card-body { padding: 1.56vw; }
+    .solution-card-num { font-family: var(--font-en); font-size: 0.72vw; font-weight: 700; color: var(--accent); letter-spacing: 0.1em; margin-bottom: 0.63vw; }
+    .solution-card-title { font-size: 1.15vw; font-weight: 700; margin-bottom: 0.63vw; word-break: keep-all; }
+    .solution-card-desc { font-size: 0.83vw; color: var(--gray2); line-height: 1.7; word-break: keep-all; }
+    .solution-card-tags { display: flex; flex-wrap: wrap; gap: 0.42vw; margin-top: 1.04vw; }
+    .tag { background: #f3f4f6; color: var(--gray2); font-size: 0.72vw; font-weight: 500; padding: 0.31vw 0.73vw; border-radius: 100px; }
+
+    /* PROCESS */
+    #process { background: var(--bg-dark); color: #fff; }
+    #process .section-title { color: #fff; }
+    #process .section-desc { color: rgba(255,255,255,0.6); }
+    .process-steps {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 2.08vw; margin-top: 4.17vw; position: relative;
+    }
+    .process-steps::before {
+      content: ''; position: absolute; top: 2.08vw;
+      left: 10%; right: 10%; height: 1px; background: rgba(255,255,255,0.15);
+    }
+    .process-step { text-align: center; }
+    .process-step-num {
+      width: 4.17vw; height: 4.17vw; min-width: 52px; min-height: 52px;
+      background: var(--accent); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1.56vw;
+      font-family: var(--font-en); font-size: 1.25vw; font-weight: 700; color: #fff;
+      position: relative; z-index: 1;
+    }
+    .process-step-title { font-size: 1.04vw; font-weight: 700; margin-bottom: 0.63vw; word-break: keep-all; }
+    .process-step-desc { font-size: 0.83vw; color: rgba(255,255,255,0.55); line-height: 1.7; word-break: keep-all; }
+
+    /* BRANDS */
+    #brands { background: var(--bg-section); }
+    .brands-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.04vw; margin-top: 3.65vw; }
+    .brand-item {
+      border: 1px solid var(--border); border-radius: 0.63vw; padding: 1.25vw;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 0.42vw; background: #fff; transition: border-color 0.2s, box-shadow 0.2s;
+      min-height: 5.21vw; text-align: center;
+    }
+    .brand-item:hover { border-color: var(--accent); box-shadow: 0 4px 20px rgba(249,115,22,0.1); }
+    .brand-name { font-size: 0.83vw; font-weight: 700; color: var(--black); }
+    .brand-type { font-size: 0.68vw; color: var(--gray3); }
+
+    /* FEATURED */
+    #featured { background: var(--bg); }
+    .featured-list { margin-top: 3.65vw; }
+    .featured-item {
+      border-top: 1px solid var(--border); padding: 2.08vw 0;
+      display: grid; grid-template-columns: 1fr auto 42%;
+      gap: 3.13vw; align-items: center;
+    }
+    .featured-item:last-child { border-bottom: 1px solid var(--border); }
+    .featured-item-num { font-family: var(--font-en); font-size: 0.78vw; font-weight: 700; color: var(--accent); letter-spacing: 0.1em; margin-bottom: 0.63vw; }
+    .featured-item-title { font-size: 1.46vw; font-weight: 700; margin-bottom: 0.63vw; word-break: keep-all; }
+    .featured-item-desc { font-size: 0.88vw; color: var(--gray2); line-height: 1.75; word-break: keep-all; }
+    .featured-item-img { border-radius: 0.83vw; overflow: hidden; aspect-ratio: 16/9; }
+    .featured-item-img img { height: 100%; }
+    .featured-item-dot { width: 0.42vw; height: 0.42vw; min-width: 6px; min-height: 6px; border-radius: 50%; background: var(--border); }
+
+    /* INQUIRY */
+    #inquiry { background: var(--bg-section); }
+    .inquiry-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 5.21vw; align-items: start; margin-top: 3.65vw; }
+    .inquiry-info-item { display: flex; flex-direction: column; gap: 0.42vw; padding: 1.25vw 0; border-bottom: 1px solid var(--border); }
+    .inquiry-info-label { font-size: 0.78vw; color: var(--gray3); font-weight: 500; }
+    .inquiry-info-value { font-size: 1vw; font-weight: 600; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.83vw; }
+    .form-group { display: flex; flex-direction: column; gap: 0.42vw; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-label { font-size: 0.78vw; font-weight: 600; color: var(--gray1); }
+    .form-input, .form-select, .form-textarea {
+      width: 100%; padding: 0.83vw 1.04vw;
+      border: 1px solid var(--border); border-radius: 0.52vw;
+      font-size: 0.83vw; font-family: var(--font-main); color: var(--black);
+      background: #fff; transition: border-color 0.2s, box-shadow 0.2s; appearance: none;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none; border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(249,115,22,0.1);
+    }
+    .form-input::placeholder, .form-textarea::placeholder { color: var(--gray3); }
+    .form-textarea { resize: none; height: 7.29vw; min-height: 100px; }
+    .form-check { display: flex; align-items: center; gap: 0.63vw; cursor: pointer; }
+    .form-check input[type=checkbox] { width: 1.25vw; height: 1.25vw; min-width: 18px; min-height: 18px; accent-color: var(--accent); }
+    .form-check-label { font-size: 0.78vw; color: var(--gray2); }
+    .form-check-label a { color: var(--accent); text-decoration: underline; }
+    .btn-submit {
+      width: 100%; background: var(--black); color: #fff;
+      padding: 1.04vw; border-radius: 0.52vw;
+      font-size: 0.94vw; font-weight: 600; margin-top: 0.83vw;
+      transition: background 0.2s;
+    }
+    .btn-submit:hover { background: var(--gray1); }
+
+    /* CONTACT */
+    #contact { background: var(--bg); display: grid; grid-template-columns: 1fr 42%; gap: 5.21vw; align-items: center; }
+    .contact-img { border-radius: 1.04vw; overflow: hidden; aspect-ratio: 4/3; }
+    .contact-info { display: flex; flex-direction: column; gap: 1.56vw; margin-top: 2.08vw; }
+    .contact-info-item { display: flex; flex-direction: column; gap: 0.31vw; }
+    .contact-info-label { font-size: 0.78vw; color: var(--gray3); font-weight: 500; letter-spacing: 0.05em; }
+    .contact-info-value { font-size: 1vw; font-weight: 600; }
+    .contact-info-value a:hover { color: var(--accent); }
+
+    /* FOOTER */
+    #footer { background: var(--accent); padding: 5.21vw 7.29vw; display: flex; justify-content: space-between; align-items: flex-end; }
+    .footer-logo { font-family: var(--font-en); font-size: 3.65vw; font-weight: 700; letter-spacing: -0.04em; color: var(--black); line-height: 1; }
+    .footer-right { text-align: right; }
+    .footer-copy { font-size: 0.78vw; color: rgba(0,0,0,0.55); line-height: 1.7; }
+    .footer-top-btn { display: inline-flex; align-items: center; gap: 0.52vw; font-size: 0.83vw; font-weight: 600; color: var(--black); margin-bottom: 1.04vw; cursor: pointer; transition: opacity 0.2s; }
+    .footer-top-btn:hover { opacity: 0.65; }
+    .footer-top-btn svg { width: 1.25vw; height: 1.25vw; min-width: 18px; min-height: 18px; }
+
+    /* FLOATING */
+    #float-btn {
+      position: fixed; bottom: 2.08vw; right: 2.08vw;
+      background: var(--black); color: #fff;
+      width: 3.13vw; height: 3.13vw; min-width: 48px; min-height: 48px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 4px 24px rgba(0,0,0,0.25); z-index: 99;
+      animation: float-bounce 2.2s ease-in-out infinite; transition: background 0.2s;
+    }
+    #float-btn:hover { background: var(--accent); }
+    #float-btn svg { width: 1.25vw; height: 1.25vw; min-width: 18px; min-height: 18px; }
+    @keyframes float-bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+    /* MOBILE */
+    @media (max-width: 767px) {
+      #header { padding: 0 5.33vw; height: 14.93vw; }
+      .header-logo { font-size: 5.33vw; }
+      .header-nav { display: none; }
+      section { padding: 13.33vw 5.33vw; }
+      .section-tag { font-size: 3.2vw; }
+      .section-title { font-size: 7.47vw; }
+      .section-desc { font-size: 3.73vw; max-width: 100%; }
+      .hero-tag { font-size: 3.2vw; padding: 1.6vw 3.73vw; margin-bottom: 5.33vw; }
+      .hero-title { font-size: 9.6vw; margin-bottom: 4.27vw; }
+      .hero-sub { font-size: 3.73vw; margin-bottom: 8vw; }
+      .btn-primary { padding: 3.73vw 8vw; font-size: 3.73vw; }
+      .btn-secondary { font-size: 3.73vw; }
+      #stats { grid-template-columns: repeat(2,1fr); padding: 10.67vw 5.33vw; gap: 5.33vw; }
+      .stat-num { font-size: 10.67vw; }
+      .stat-label { font-size: 3.2vw; }
+      #overview { grid-template-columns: 1fr; gap: 8vw; }
+      .overview-icon { width: 10.67vw; height: 10.67vw; }
+      .overview-icon svg { width: 5.33vw; height: 5.33vw; }
+      .overview-item-title { font-size: 4.27vw; }
+      .overview-item-desc { font-size: 3.2vw; }
+      .solutions-grid { grid-template-columns: 1fr; }
+      .solutions-header { flex-direction: column; align-items: flex-start; gap: 4.27vw; }
+      .solution-card-title { font-size: 4.8vw; }
+      .solution-card-desc { font-size: 3.2vw; }
+      #process { padding: 13.33vw 5.33vw; }
+      .process-steps { grid-template-columns: 1fr 1fr; gap: 5.33vw; }
+      .process-steps::before { display: none; }
+      .process-step-num { width: 13.33vw; height: 13.33vw; font-size: 5.33vw; margin-bottom: 3.2vw; }
+      .process-step-title { font-size: 4.27vw; }
+      .process-step-desc { font-size: 3.2vw; }
+      .brands-grid { grid-template-columns: repeat(3,1fr); }
+      .brand-name { font-size: 3.2vw; }
+      .brand-type { font-size: 2.67vw; }
+      .featured-item { grid-template-columns: 1fr; gap: 4.27vw; }
+      .featured-item-dot { display: none; }
+      .featured-item-title { font-size: 5.33vw; }
+      .featured-item-desc { font-size: 3.2vw; }
+      .inquiry-wrap { grid-template-columns: 1fr; gap: 10.67vw; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-input, .form-select, .form-textarea { padding: 3.73vw 4.27vw; font-size: 3.73vw; border-radius: 2.13vw; }
+      .form-label { font-size: 3.2vw; }
+      .btn-submit { padding: 4.27vw; font-size: 4.27vw; border-radius: 2.13vw; }
+      #contact { grid-template-columns: 1fr; gap: 8vw; }
+      #footer { flex-direction: column; align-items: flex-start; gap: 8vw; padding: 13.33vw 5.33vw; }
+      .footer-logo { font-size: 13.33vw; }
+      .footer-right { text-align: left; }
+      .footer-copy { font-size: 3.2vw; }
+      #float-btn { bottom: 5.33vw; right: 5.33vw; width: 13.33vw; height: 13.33vw; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<header id="header">
+  <a href="#" class="header-logo">PUMPLAND</a>
+  <nav class="header-nav">
+    <a href="#overview">서비스 소개</a>
+    <a href="#solutions">솔루션</a>
+    <a href="#process">이용 방법</a>
+    <a href="#brands">취급 브랜드</a>
+    <a href="#inquiry" class="header-cta">견적 문의</a>
+  </nav>
+</header>
+
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <span class="hero-tag">Pump &amp; Facility Connection Service</span>
+    <h1 class="hero-title">
+      설비 연결,<br />
+      이제 <span>펌프랜드</span>에<br />
+      맡기세요.
+    </h1>
+    <p class="hero-sub">
+      가압·배수·심정·소방·산업용 펌프까지,<br />
+      28개 브랜드 전 라인업을 한 곳에서 비교하고<br />
+      최적의 설비를 빠르게 연결해 드립니다.
+    </p>
+    <div class="hero-btns">
+      <a href="#inquiry" class="btn-primary">지금 문의하기</a>
+      <a href="#solutions" class="btn-secondary">서비스 보기</a>
+    </div>
+  </div>
+  <div class="hero-scroll">SCROLL</div>
+</section>
+
+<div id="stats">
+  <div class="stat-item">
+    <div class="stat-num">28+</div>
+    <div class="stat-label">취급 브랜드</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">500+</div>
+    <div class="stat-label">제품 라인업</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">15+</div>
+    <div class="stat-label">년 업력</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">98%</div>
+    <div class="stat-label">고객 만족도</div>
+  </div>
+</div>
+
+<section id="overview">
+  <div class="overview-img">
+    <img src="https://images.unsplash.com/photo-1565043589221-1a6fd9ae45c7?w=900&q=80" alt="설비 서비스" loading="lazy" />
+  </div>
+  <div>
+    <p class="section-tag">Overview</p>
+    <h2 class="section-title">복잡한 설비 선택,<br />더 이상 혼자 하지 마세요.</h2>
+    <p class="section-desc">펌프랜드는 수십 년간 쌓아온 설비 전문 네트워크를 바탕으로, 고객의 환경과 예산에 맞는 최적의 펌프·설비를 연결합니다.</p>
+    <div class="overview-list">
+      <div class="overview-item">
+        <div class="overview-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+        </div>
+        <div>
+          <p class="overview-item-title">전 브랜드 비교 견적</p>
+          <p class="overview-item-desc">윌로, 한일, 대영, 두크 등 28개 브랜드를 한 번에 비교해 최적가를 제안합니다.</p>
+        </div>
+      </div>
+      <div class="overview-item">
+        <div class="overview-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div>
+          <p class="overview-item-title">빠른 납기 &amp; 설치 연결</p>
+          <p class="overview-item-desc">재고 보유 제품은 당일 출고 가능. 설치 기사 연결까지 원스톱으로 처리합니다.</p>
+        </div>
+      </div>
+      <div class="overview-item">
+        <div class="overview-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <p class="overview-item-title">사후 A/S 보증</p>
+          <p class="overview-item-desc">판매 후에도 책임지는 A/S 네트워크. 교체·수리·점검까지 지원합니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="solutions">
+  <div class="solutions-header">
+    <div>
+      <p class="section-tag">Solutions</p>
+      <h2 class="section-title">용도별 설비 솔루션</h2>
+    </div>
+    <a href="#inquiry" class="btn-primary">전체 문의하기</a>
+  </div>
+  <div class="solutions-grid">
+    <div class="solution-card">
+      <div class="solution-card-img">
+        <img src="https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?w=700&q=80" alt="가압·부스터" loading="lazy" />
+      </div>
+      <div class="solution-card-body">
+        <p class="solution-card-num">01 / SOLUTION</p>
+        <h3 class="solution-card-title">가압·부스터 펌프</h3>
+        <p class="solution-card-desc">가정·아파트·빌딩의 수압 부족 해결. 자동 인버터 제어로 에너지 절감.</p>
+        <div class="solution-card-tags"><span class="tag">윌로</span><span class="tag">한일전기</span><span class="tag">두크</span><span class="tag">대영파워</span></div>
+      </div>
+    </div>
+    <div class="solution-card">
+      <div class="solution-card-img">
+        <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=700&q=80" alt="배수·수중" loading="lazy" />
+      </div>
+      <div class="solution-card-body">
+        <p class="solution-card-num">02 / SOLUTION</p>
+        <h3 class="solution-card-title">배수·오배수 수중펌프</h3>
+        <p class="solution-card-desc">집수정·지하주차장·오수 배수에 최적화된 수중형. 플로트 스위치 자동 제어.</p>
+        <div class="solution-card-tags"><span class="tag">두크 NDS</span><span class="tag">윌로 DLV</span><span class="tag">황해전기</span></div>
+      </div>
+    </div>
+    <div class="solution-card">
+      <div class="solution-card-img">
+        <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=700&q=80" alt="심정수중" loading="lazy" />
+      </div>
+      <div class="solution-card-body">
+        <p class="solution-card-num">03 / SOLUTION</p>
+        <h3 class="solution-card-title">심정·지하수 수중펌프</h3>
+        <p class="solution-card-desc">지하수 개발·농업용 심정 펌프. 인버터 세트 패키지로 에너지 효율 극대화.</p>
+        <div class="solution-card-tags"><span class="tag">그런포스</span><span class="tag">샥티</span><span class="tag">스테어즈</span><span class="tag">한일심정</span></div>
+      </div>
+    </div>
+    <div class="solution-card">
+      <div class="solution-card-img">
+        <img src="https://images.unsplash.com/photo-1563207153-f403bf289096?w=700&q=80" alt="소방용" loading="lazy" />
+      </div>
+      <div class="solution-card-body">
+        <p class="solution-card-num">04 / SOLUTION</p>
+        <h3 class="solution-card-title">소방·방재용 펌프</h3>
+        <p class="solution-card-desc">소방법 기준 인증 펌프. 주펌프·충압펌프·소방엔진펌프 전 라인업 공급.</p>
+        <div class="solution-card-tags"><span class="tag">대영 DMT-V</span><span class="tag">한일전기</span><span class="tag">신영스위치</span></div>
+      </div>
+    </div>
+    <div class="solution-card">
+      <div class="solution-card-img">
+        <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=700&q=80" alt="산업용" loading="lazy" />
+      </div>
+      <div class="solution-card-body">
+        <p class="solution-card-num">05 / SOLUTION</p>
+        <h3 class="solution-card-title">산업용·화학용 특수펌프</h3>
+        <p class="solution-card-desc">내산·내화학 넌씰 펌프, 다이아프램 펌프, 로터리 기어펌프. 공장·플랜트 전용.</p>
+        <div class="solution-card-tags"><span class="tag">야마다</span><span class="tag">ARO</span><span class="tag">덕창넌씰</span><span class="tag">삼진기어</span></div>
+      </div>
+    </div>
+    <div class="solution-card">
+      <div class="solution-card-img">
+        <img src="https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=700&q=80" alt="팽창탱크" loading="lazy" />
+      </div>
+      <div class="solution-card-body">
+        <p class="solution-card-num">06 / SOLUTION</p>
+        <h3 class="solution-card-title">팽창탱크 &amp; 부속설비</h3>
+        <p class="solution-card-desc">냉·온수 배관 압력 관리용 팽창탱크. Reflex, 네마 등 프리미엄 브랜드 취급.</p>
+        <div class="solution-card-tags"><span class="tag">Reflex</span><span class="tag">네마</span><span class="tag">중앙엔지니어링</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="process">
+  <p class="section-tag">How It Works</p>
+  <h2 class="section-title">간단한 4단계로<br />설비를 연결합니다.</h2>
+  <p class="section-desc">복잡한 견적 과정을 단순화했습니다. 문의부터 설치까지 펌프랜드가 함께합니다.</p>
+  <div class="process-steps">
+    <div class="process-step">
+      <div class="process-step-num">01</div>
+      <h3 class="process-step-title">설비 요건 파악</h3>
+      <p class="process-step-desc">용도·설치 환경·예산을 간단히 알려주세요. 전문 상담사가 최적 사양을 도출합니다.</p>
+    </div>
+    <div class="process-step">
+      <div class="process-step-num">02</div>
+      <h3 class="process-step-title">브랜드 비교 견적</h3>
+      <p class="process-step-desc">28개 브랜드 중 조건에 맞는 제품을 선별해 비교 견적서를 제공합니다.</p>
+    </div>
+    <div class="process-step">
+      <div class="process-step-num">03</div>
+      <h3 class="process-step-title">공급 &amp; 납기 확정</h3>
+      <p class="process-step-desc">재고 확인 후 납기 일정을 확정합니다. 긴급 건은 당일 출고도 가능합니다.</p>
+    </div>
+    <div class="process-step">
+      <div class="process-step-num">04</div>
+      <h3 class="process-step-title">설치 &amp; A/S 연결</h3>
+      <p class="process-step-desc">설치 기사 연결, 시운전, 이후 A/S까지 원스톱으로 지원합니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="brands">
+  <p class="section-tag">Brands</p>
+  <h2 class="section-title">28개 브랜드, 한 곳에서</h2>
+  <p class="section-desc">국내외 검증된 펌프 브랜드 전 라인업을 취급합니다.</p>
+  <div class="brands-grid">
+    <div class="brand-item"><span class="brand-name">윌로</span><span class="brand-type">가압·부스터</span></div>
+    <div class="brand-item"><span class="brand-name">한일전기</span><span class="brand-type">인버터·가압</span></div>
+    <div class="brand-item"><span class="brand-name">대영파워</span><span class="brand-type">산업·소방</span></div>
+    <div class="brand-item"><span class="brand-name">두크</span><span class="brand-type">배수·부스터</span></div>
+    <div class="brand-item"><span class="brand-name">그런포스</span><span class="brand-type">심정수중</span></div>
+    <div class="brand-item"><span class="brand-name">야마다</span><span class="brand-type">다이아프램</span></div>
+    <div class="brand-item"><span class="brand-name">샥티</span><span class="brand-type">심정수중</span></div>
+    <div class="brand-item"><span class="brand-name">스테어즈</span><span class="brand-type">심정수중</span></div>
+    <div class="brand-item"><span class="brand-name">아륭펌프</span><span class="brand-type">T-ROTOR</span></div>
+    <div class="brand-item"><span class="brand-name">천세펌프</span><span class="brand-type">마그네트</span></div>
+    <div class="brand-item"><span class="brand-name">Reflex</span><span class="brand-type">팽창탱크</span></div>
+    <div class="brand-item"><span class="brand-name">ARO</span><span class="brand-type">에어펌프</span></div>
+    <div class="brand-item"><span class="brand-name">호산</span><span class="brand-type">스텐·주물</span></div>
+    <div class="brand-item"><span class="brand-name">덕창</span><span class="brand-type">넌씰</span></div>
+    <div class="brand-item"><span class="brand-name">삼진</span><span class="brand-type">로터리기어</span></div>
+    <div class="brand-item"><span class="brand-name">효성</span><span class="brand-type">종합</span></div>
+    <div class="brand-item"><span class="brand-name">혼다</span><span class="brand-type">엔진펌프</span></div>
+    <div class="brand-item"><span class="brand-name">네마</span><span class="brand-type">팽창탱크</span></div>
+    <div class="brand-item"><span class="brand-name">황해전기</span><span class="brand-type">그라인더</span></div>
+    <div class="brand-item"><span class="brand-name">대화전기</span><span class="brand-type">수중·진공</span></div>
+    <div class="brand-item"><span class="brand-name">유연웨스텍</span><span class="brand-type">웨스텍</span></div>
+    <div class="brand-item"><span class="brand-name">풍림정공</span><span class="brand-type">특수펌프</span></div>
+    <div class="brand-item"><span class="brand-name">화랑펌프</span><span class="brand-type">종합</span></div>
+    <div class="brand-item"><span class="brand-name">국제내산</span><span class="brand-type">화학용</span></div>
+  </div>
+</section>
+
+<section id="featured">
+  <p class="section-tag">Why Pumpland</p>
+  <h2 class="section-title">펌프랜드를 선택하는<br />3가지 이유</h2>
+  <div class="featured-list">
+    <div class="featured-item">
+      <div>
+        <p class="featured-item-num">01 / REASON</p>
+        <h3 class="featured-item-title">업계 최다 브랜드 취급</h3>
+        <p class="featured-item-desc">국내외 28개 브랜드, 500여 종 이상의 제품 라인업을 보유합니다. 어떤 용도의 펌프든 한 곳에서 비교하고 선택하세요. 여러 업체를 돌아다닐 필요가 없습니다.</p>
+      </div>
+      <div class="featured-item-dot"></div>
+      <div class="featured-item-img">
+        <img src="https://images.unsplash.com/photo-1587293852726-70cdb56c2866?w=800&q=80" alt="다양한 설비" loading="lazy" />
+      </div>
+    </div>
+    <div class="featured-item">
+      <div>
+        <p class="featured-item-num">02 / REASON</p>
+        <h3 class="featured-item-title">전문 상담으로 정확한 사양 도출</h3>
+        <p class="featured-item-desc">펌프 선정은 양정·유량·설치환경을 종합적으로 고려해야 합니다. 15년 이상의 경험을 갖춘 전문 상담사가 최적 사양을 도출하여, 과사양·과소사양 없이 딱 맞는 제품을 공급합니다.</p>
+      </div>
+      <div class="featured-item-dot"></div>
+      <div class="featured-item-img">
+        <img src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?w=800&q=80" alt="전문 상담" loading="lazy" />
+      </div>
+    </div>
+    <div class="featured-item">
+      <div>
+        <p class="featured-item-num">03 / REASON</p>
+        <h3 class="featured-item-title">공급부터 A/S까지 원스톱</h3>
+        <p class="featured-item-desc">제품 공급에서 끝나지 않습니다. 설치 기사 연결, 시운전, 정기 점검, 수리·교체까지 책임지는 사후 서비스 네트워크를 갖추고 있습니다.</p>
+      </div>
+      <div class="featured-item-dot"></div>
+      <div class="featured-item-img">
+        <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&q=80" alt="A/S 서비스" loading="lazy" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="inquiry">
+  <p class="section-tag">Inquiry</p>
+  <h2 class="section-title">지금 바로 문의하세요</h2>
+  <p class="section-desc">설비 요건을 알려주시면 24시간 내 전문 상담사가 연락드립니다.</p>
+  <div class="inquiry-wrap">
+    <div>
+      <div class="inquiry-info-item">
+        <span class="inquiry-info-label">전화 상담</span>
+        <span class="inquiry-info-value">02-000-0000</span>
+      </div>
+      <div class="inquiry-info-item">
+        <span class="inquiry-info-label">이메일</span>
+        <span class="inquiry-info-value">info@pumpland.co.kr</span>
+      </div>
+      <div class="inquiry-info-item">
+        <span class="inquiry-info-label">영업시간</span>
+        <span class="inquiry-info-value">평일 09:00 – 18:00</span>
+      </div>
+      <div class="inquiry-info-item">
+        <span class="inquiry-info-label">주소</span>
+        <span class="inquiry-info-value">서울특별시 –</span>
+      </div>
+    </div>
+    <form onsubmit="handleSubmit(event)">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">업체명 / 성함</label>
+          <input class="form-input" type="text" placeholder="홍길동 / (주)펌프랜드" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">연락처</label>
+          <input class="form-input" type="tel" placeholder="010-0000-0000" required />
+        </div>
+        <div class="form-group full">
+          <label class="form-label">이메일</label>
+          <input class="form-input" type="email" placeholder="example@email.com" />
+        </div>
+        <div class="form-group full">
+          <label class="form-label">문의 유형</label>
+          <select class="form-select">
+            <option value="">선택해주세요</option>
+            <option>가압·부스터 펌프</option>
+            <option>배수·오배수 수중펌프</option>
+            <option>심정·지하수 펌프</option>
+            <option>소방·방재 펌프</option>
+            <option>산업·화학용 특수펌프</option>
+            <option>팽창탱크 &amp; 부속설비</option>
+            <option>기타</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">문의 내용</label>
+          <textarea class="form-textarea" placeholder="설치 환경, 필요 유량·양정, 예산 등을 알려주시면 더 정확한 견적을 드릴 수 있습니다."></textarea>
+        </div>
+        <div class="form-group full">
+          <label class="form-check">
+            <input type="checkbox" required />
+            <span class="form-check-label"><a href="#">개인정보 처리방침</a>에 동의합니다.</span>
+          </label>
+        </div>
+      </div>
+      <button type="submit" class="btn-submit">견적 문의 보내기</button>
+    </form>
+  </div>
+</section>
+
+<section id="contact">
+  <div>
+    <p class="section-tag">Contact</p>
+    <h2 class="section-title">언제든지<br />찾아오세요.</h2>
+    <div class="contact-info">
+      <div class="contact-info-item">
+        <span class="contact-info-label">PHONE</span>
+        <span class="contact-info-value"><a href="tel:020000000">02-000-0000</a></span>
+      </div>
+      <div class="contact-info-item">
+        <span class="contact-info-label">EMAIL</span>
+        <span class="contact-info-value"><a href="mailto:info@pumpland.co.kr">info@pumpland.co.kr</a></span>
+      </div>
+      <div class="contact-info-item">
+        <span class="contact-info-label">ADDRESS</span>
+        <span class="contact-info-value">서울특별시 –</span>
+      </div>
+      <div class="contact-info-item">
+        <span class="contact-info-label">HOURS</span>
+        <span class="contact-info-value">평일 09:00 – 18:00 (주말·공휴일 휴무)</span>
+      </div>
+    </div>
+  </div>
+  <div class="contact-img">
+    <img src="https://images.unsplash.com/photo-1513828583688-c52646db42da?w=900&q=80" alt="사무실" loading="lazy" />
+  </div>
+</section>
+
+<footer id="footer">
+  <div class="footer-logo">PUMPLAND</div>
+  <div class="footer-right">
+    <div class="footer-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+      TOP
+    </div>
+    <p class="footer-copy">© 2025 Pumpland. All rights reserved.<br />펌프랜드 | 사업자등록번호 000-00-00000</p>
+  </div>
+</footer>
+
+<div id="float-btn" onclick="document.getElementById('inquiry').scrollIntoView({behavior:'smooth'})">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+</div>
+
+<script>
+  const header = document.getElementById('header');
+  const progressBar = document.getElementById('progress-bar');
+
+  window.addEventListener('scroll', () => {
+    const scrollY = window.scrollY;
+    const docH = document.documentElement.scrollHeight - window.innerHeight;
+    progressBar.style.width = ((scrollY / docH) * 100) + '%';
+    if (scrollY > 60) { header.classList.add('scrolled'); }
+    else { header.classList.remove('scrolled'); }
+  });
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    alert('문의가 접수되었습니다.\n24시간 내 전문 상담사가 연락드리겠습니다.');
+    e.target.reset();
+  }
+
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+    });
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.solution-card, .process-step, .brand-item, .featured-item, .stat-item').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(24px)';
+    el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
